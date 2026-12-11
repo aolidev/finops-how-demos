@@ -79,6 +79,7 @@ platform   60          60
 - OpenCost exports `container_cpu_allocation` and the node price `node_cpu_hourly_cost`. The query multiplies them, adds the memory in the same way, joins the team label by `namespace` and `pod`, sums by team, and multiplies by 730.
 - The datasource and the dashboard are in files. A fresh install gives the same page, and a reader can see every change in `git diff`. The dashboard has a fixed `uid`, so a link to it never breaks.
 - The chart key `file:` reads from inside the chart folder, so it cannot read our file. `05-grafana.tf` reads `dashboard.json` and passes it to the chart as inline `json:` text with `yamlencode`.
+- A later chapter adds a dashboard with a `dashboard.json` in its folder. `05-grafana.tf` loads every such file up to the chapter you build, and the `uid` in the file is its key.
 - Anonymous visitors get the Viewer role: they read, and they cannot save. The chart makes a random admin login and keeps it in the Secret `grafana`. The login is not in this repository.
 - Chart 15.0.0 is a new major version, and it checks the values against a schema. A wrong type fails the install. The pod needs more than `256Mi` of memory: Kubernetes killed it at that limit, so the limit here is `1Gi`.
 - In production, people sign in with the company login, and anonymous access is off. Dashboards stay in git, as here.
