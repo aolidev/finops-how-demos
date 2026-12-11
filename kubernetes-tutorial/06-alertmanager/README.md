@@ -27,7 +27,7 @@ The rule of this chapter finds idle CPU. The idle share is what the nodes can gi
 idle share = 1 - (CPU requested by all pods / CPU the node can allocate)
 ```
 
-With the four teams, the pods request 5.75 cores of the 8 cores of the node. The idle share is about 28%. The rule fires when it is above 20%.
+With the four teams, the pods request 5.82 cores of the 8 cores of the node: the four teams 4.8, `kube-system` 0.95, Grafana 0.05 and OpenCost 0.02. The idle share is about 27%. The rule fires when it is above 20%.
 
 This chapter has no `.tf` file. It is one values file, because Alertmanager is part of the `prometheus` release of chapter 03. Chapter 03 loads the file when you set `chapter` to 6 or more.
 
@@ -96,7 +96,7 @@ The receiver is a **null receiver**. It has a name and nothing else, so Alertman
 
 - A later file wins. Chapter 03 sets `alertmanager.enabled: false`. This chapter sets it to `true`. Terraform loads the files in chapter order, so the value of chapter 06 wins. Set `chapter` back to 5, and the pod goes away at once. The rule leaves the Prometheus rules API after about 1 minute.
 - Filter on `job`. The rule uses `job="kubernetes-service-endpoints"` for kube-state-metrics. OpenCost exports the same request metric. Without the filter, the sum counts every request twice, and the idle share is wrong.
-- The threshold fits the tutorial. About 28% of the CPU is idle, and the threshold is 20%, so the alert fires. In a real cluster you pick a number that is true only when something is wrong.
+- The threshold fits the tutorial. About 27% of the CPU is idle, and the threshold is 20%, so the alert fires. In a real cluster you pick a number that is true only when something is wrong.
 - The rule has `for: 1m`. A rule that is true for one moment is noise. Production rules use 10 minutes or more. This tutorial uses 1 minute so that you can see the alert in 5 minutes.
 - Alertmanager keeps its silences on a 2Gi volume by default. This chapter turns that off. The tutorial cluster is not kept, and a volume that nobody reads is cost.
 - Production sends the alert to a chat, a pager, or a ticket. That needs a secret, such as a webhook URL. The tutorial leaves it out.

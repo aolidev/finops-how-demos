@@ -16,7 +16,7 @@ for _ in $(seq 30); do
     avail=$(kubectl -n "$t" get deployment "$t" -o jsonpath='{.status.availableReplicas}' 2>/dev/null || true)
     [ "${avail:-0}" -ge 1 ] || { missing="$missing $t(not available)"; continue; }
     # shortcut: the API prints 1000m as "1", so handle whole cores and millicores only; upgrade if a chart uses "0.5".
-    pods=$(kubectl -n "$t" get pods -l "app=$t" -o json)
+    pods=$(kubectl -n "$t" get pods -l "app=$t" -o json | jq '.items |= map(select(.metadata.deletionTimestamp == null and .status.phase == "Running"))')
     [ "$(jq '[.items[] | select(.metadata.labels.team != null)] | length' <<<"$pods")" -ge 1 ] || missing="$missing $t(no team label)"
     cpu=$((cpu + $(jq '[.items[].spec.containers[].resources.requests.cpu | if endswith("m") then rtrimstr("m") | tonumber else tonumber * 1000 end] | add // 0' <<<"$pods")))
   done

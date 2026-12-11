@@ -22,7 +22,7 @@ laptop (Docker)
 | `variables.tf` | The variables `chapter`, `cluster_name` and `kubernetes_version`. |
 | `01-cluster.tf` | The cluster, and the settings that the `helm` provider uses later. |
 | `outputs.tf` | The path of the kubeconfig file, which `kubectl` reads. |
-| `01-cluster/check.sh` | Exits 0 when one node is Ready with 8 CPUs. |
+| `01-cluster/check.sh` | Exits 0 when one node is Ready with 8 or more CPUs. |
 
 ## How
 
@@ -85,7 +85,7 @@ You should see an empty list. Run the apply again to get the cluster back.
 - Capacity costs the same when the node is idle. This is why later chapters look for **idle** capacity: capacity that nobody requested.
 - The cluster has no `count`. Every later chapter needs it, so a lower `chapter` never removes it.
 - A change to `name`, `node_image` or `wait_for_ready` destroys and creates the cluster. The provider has no update in place.
-- Allocatable CPU is below the CPU of the machine on a real node, because the system reserves some. kind reserves none, so the number is exactly the Docker CPU count. If you see another number, change the CPU setting of Docker.
+- Allocatable CPU is below the CPU of the machine on a real node, because the system reserves some. kind reserves none, so the number is exactly the Docker CPU count. If you see less than 8, change the CPU setting of Docker. 8 or more passes the check.
 - The kubeconfig is the file `finops-tutorial-config` in this folder. It holds a client key. The root `.gitignore` excludes it. Never commit it.
 
 ## Versions

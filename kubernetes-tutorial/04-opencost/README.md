@@ -55,7 +55,7 @@ The price is 0.136986 USD for each vCPU-hour. That is 100 USD for each vCPU for 
 
    You should see `Forwarding from 127.0.0.1:9003`.
 
-4. Print the three cost tables. Wait about 15 minutes after step 1 for the best numbers.
+4. Print the three cost tables. Wait a few minutes after step 1. In the first minutes `costs.sh` can fail with `jq: error ... cannot be divided because the divisor is zero`: an allocation has 0 minutes of data. Wait a minute and run it again.
 
    ```bash
    API=http://localhost:9003 ../container-cost-allocation/scripts/costs.sh
@@ -74,12 +74,12 @@ search           1400m        365m      141
 __unallocated__  970m         39m       101
 data             1000m        254m      100
 platform         600m         156m      60
-__idle__         0m           0m        6
+__idle__         0m           0m        247
 ```
 
 - `checkout` requested 1.8 cores and used 0.46. It pays for 1.8 cores: 1.8 x 100 is 180 USD, and the memory adds 1 USD. The unused part of its request is waste that this team pays for.
 - The pods of `kube-system` and `opencost` have no `team` label. Their 970m of requests land in `__unallocated__`, and so does their cost.
-- The `__idle__` row starts near zero and grows. OpenCost needs about 15 minutes of data. Run the command again later. The idle cost is what nobody requested, and the third table shares it between the teams.
+- The `__idle__` row shows about 250 USD a month within minutes, and it needs no long wait. The node has 8 vCPUs and the pods request about 5.8, so about 2.2 vCPUs x 100 USD are idle. The idle cost is what nobody requested, and the third table shares it between the teams.
 - A negative or empty answer in the first minutes is normal. Wait and try again.
 
 Open http://localhost:9090 for the same data on a web page. Then list the pods.
@@ -95,7 +95,7 @@ You should see one `opencost` pod, `Running`, with `2/2` containers: the API and
 - OpenCost has no storage of its own. It asks Prometheus for the requests, the usage and the node price, and it does the sums.
 - `kube_pod_labels` comes from OpenCost. kube-state-metrics does not export pod labels by default. OpenCost does. So the `team` label reaches Prometheus only after the scrape job of this chapter runs. Query it with `job="opencost"`.
 - Filter on `job`. `kube_pod_container_resource_requests` now has two sources: kube-state-metrics (`job="kubernetes-service-endpoints"`) and OpenCost (`job="opencost"`). A query with no filter counts each request twice.
-- Idle cost needs about 15 minutes of data. In the first minutes OpenCost has little data. The API can return an empty answer or a negative number. This is normal. The check does not test idle cost for this reason.
+- In the first minutes OpenCost has little data. The API can return an empty answer or a negative number, and the idle cost can still move a little. This is normal. The check does not test idle cost for this reason.
 - The check reads CPU only. CPU is the number that the lab price makes simple: `cpuCost` divided by `cpuCoreHours` is the price of one vCPU-hour, 0.137. Memory cost uses the same rule.
 - `defaultClusterId` is only a label. OpenCost uses it when the metrics carry no cluster name.
 - In production, the price is not a fixed number. OpenCost reads the price list of your cloud, and it can add the cloud bill. This tutorial uses a fixed price so that you can check the sums by hand.

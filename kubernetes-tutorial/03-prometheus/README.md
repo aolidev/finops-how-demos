@@ -74,7 +74,7 @@ Prometheus calls each source a **job**. This chapter adds one Helm release, `pro
 
 ## Look for
 
-Compare the two answers. `kube-system` requested about 0.95 cores and used about 0.06. The difference is waste: capacity that is reserved but not used. You pay for it.
+Compare the two answers. `kube-system` requested about 0.95 cores and used about 0.03. The difference is waste: capacity that is reserved but not used. You pay for it.
 
 `prometheus-system` used CPU, but it requested nothing, so it has no row in step 4. A pod with no request is a risk: the scheduler does not count it. Chapter 02 gives each team a request on purpose.
 

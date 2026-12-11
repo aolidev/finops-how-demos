@@ -69,7 +69,7 @@ platform   60          60
 ```
 
 - In the third panel, `checkout` requests 1.8 cores and uses less than 0.5. The line for the request is flat. The line for the usage is low. The distance between them is waste that the team pays for.
-- The idle share in the second panel is about 28%: the cluster has 8 cores, and the pods request about 5.8. Chapter 06 turns this number into an alert.
+- The idle share in the second panel is about 27%: the cluster has 8 cores, and the pods request about 5.8. Chapter 06 turns this number into an alert.
 - Empty panels in the first minutes are normal. Wait for two scrapes of one minute each.
 
 ## Notes
