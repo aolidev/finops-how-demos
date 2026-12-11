@@ -1,0 +1,14 @@
+# Chapter 04 adds one scrape job: Prometheus reads the metrics of OpenCost.
+# One of them is kube_pod_labels, which holds the team label of each pod.
+extraScrapeConfigs: |
+  - job_name: opencost
+    honor_labels: true
+    scrape_interval: 1m
+    scrape_timeout: 10s
+    metrics_path: /metrics
+    scheme: http
+    dns_sd_configs:
+    - names:
+      - opencost.opencost
+      type: 'A'
+      port: 9003

@@ -5,3 +5,49 @@ Project rules for agents. The team rules come from the plugin `team@oa-claude`.
 ## Tracker
 
 Linear team `REC`, project [finops-how-demos](https://linear.app/recfo/project/finops-how-demos-32fae433bde8). One Linear project per GitHub repository.
+
+## Stack
+
+- Terraform 1.17.1 tested. `versions.tf` needs `>= 1.6`, `tehcyx/kind ~> 0.13` and `hashicorp/helm ~> 3.3`. The exact provider versions are in `.terraform.lock.hcl` (plan C1).
+- kind node image `v1.37.0`. Docker with 8 CPUs and 12 GB.
+- Every service is a Helm chart, installed with the Terraform `helm` provider.
+- Scripts: bash, kubectl, jq, curl. Lint with shellcheck.
+
+## Paths
+
+- `container-cost-allocation/`: a published lab. It is frozen. Do not change it.
+- `kubernetes-tutorial/`: the tutorial, one chapter per folder `NN-slug/` with `NN-slug.tf` beside it. File layout: plan contract C2 in `.agents/plans/m1-chapters.md`.
+- `.agents/plans/`: one plan per milestone.
+- `.agents/briefs/`: one docs brief per library.
+
+## Commands
+
+Run from `kubernetes-tutorial/`. `NN-slug` is the chapter folder.
+
+```bash
+terraform fmt -check -recursive
+terraform validate
+shellcheck NN-slug/check.sh
+git diff --stat main -- ../container-cost-allocation/   # prints nothing
+terraform apply -auto-approve -var chapter=N            # build chapters 1 to N
+./NN-slug/check.sh                                      # exit 0 when the chapter works
+terraform destroy -auto-approve                         # remove the cluster
+```
+
+The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chapters.md`.
+
+## Rules
+
+- A chapter never edits a file of an earlier chapter (C2 rule 3). Only the `helm` provider is allowed. A raw manifest goes through chart values. A new provider needs the operator (C2 rule 4).
+- A lane that runs at the same time as another sets `TF_VAR_cluster_name=finops-t<ticket number>` in its worktree and destroys its cluster when the ticket is done (C8).
+- No cloud account. Everything runs on a laptop.
+- Pin every chart version.
+- Never commit Terraform state or a kubeconfig.
+
+## Traps
+
+1. `kube_pod_labels` comes from the `opencost` scrape job. kube-state-metrics does not export pod labels by default.
+2. `kube_pod_container_resource_requests` comes from kube-state-metrics and from OpenCost. A PromQL query must filter on `job`, or it counts the series twice.
+3. Idle cost needs about 15 minutes to settle.
+4. The cluster has no metrics-server before chapter 07. `kubectl top`, HPA and VPA do not work.
+5. metrics-server on kind needs `--kubelet-insecure-tls`. VPA 1.8.x supports Kubernetes 1.36 to 1.38.

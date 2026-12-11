@@ -1,0 +1,5 @@
+# Chapter 03 settings. Chapter 06 turns Alertmanager on again.
+prometheus-pushgateway:
+  enabled: false
+alertmanager:
+  enabled: false
