@@ -5,8 +5,8 @@ variable "chapter" {
 
   # Raise the upper bound when a chapter is added.
   validation {
-    condition     = var.chapter == floor(var.chapter) && var.chapter >= 1 && var.chapter <= 6
-    error_message = "chapter must be a whole number from 1 to 6."
+    condition     = var.chapter == floor(var.chapter) && var.chapter >= 1 && var.chapter <= 12
+    error_message = "chapter must be a whole number from 1 to 12."
   }
 }
 
