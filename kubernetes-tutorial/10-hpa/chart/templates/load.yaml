@@ -1,0 +1,29 @@
+# Simulated load: one pod calls web in a loop. At rest there are 0 replicas.
+# `kubectl scale` turns the load on and off.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: load
+  template:
+    metadata:
+      labels:
+        app: load
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: load
+          image: busybox:1.37.0
+          command: ["sh", "-c", "while :; do wget -q -O- http://web/cgi-bin/burn >/dev/null; done"]
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
+            limits:
+              cpu: 50m
+              memory: 16Mi
