@@ -1,0 +1,16 @@
+# A namespace with a quota on requests refuses a pod with no request. The default makes such a pod valid.
+# It sets a request only: a LimitRange does not check that a default fits the request of the pod.
+{{- range .Values.teams }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: team-defaults
+  namespace: {{ .namespace }}
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 50m
+        memory: 64Mi
+{{- end }}

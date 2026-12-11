@@ -1,0 +1,5 @@
+apiVersion: v2
+name: quotas-objects
+description: A ResourceQuota and a LimitRange in each team namespace.
+type: application
+version: 0.1.0

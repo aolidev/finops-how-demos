@@ -1,0 +1,6 @@
+# One row for each team: the most CPU and memory that its pods can request (C17).
+teams:
+  - {namespace: checkout, cpu: "2", memory: 512Mi}
+  - {namespace: search, cpu: 1500m, memory: 512Mi}
+  - {namespace: data, cpu: 1200m, memory: 256Mi}
+  - {namespace: platform, cpu: 800m, memory: 256Mi}
