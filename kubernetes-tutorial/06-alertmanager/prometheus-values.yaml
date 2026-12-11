@@ -1,0 +1,34 @@
+# Chapter 06 turns Alertmanager on (chapter 03 turned it off) and adds one rule.
+# The receiver is a null receiver: Alertmanager keeps the alert, and sends it nowhere.
+alertmanager:
+  enabled: true
+  persistence:
+    enabled: false
+  config:
+    route:
+      receiver: "null"
+      group_wait: 10s
+      group_interval: 5m
+      repeat_interval: 3h
+    receivers:
+      - name: "null"
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: cost
+        rules:
+          # Idle share = 1 - CPU requested / CPU the nodes can allocate.
+          # The job filter keeps kube-state-metrics and drops the copy from OpenCost.
+          - alert: IdleCpuShareHigh
+            expr: |
+              1 - (
+                sum(kube_pod_container_resource_requests{resource="cpu", job="kubernetes-service-endpoints"})
+                /
+                sum(kube_node_status_allocatable{resource="cpu", job="kubernetes-service-endpoints"})
+              ) > 0.2
+            for: 1m
+            labels:
+              severity: cost
+            annotations:
+              summary: "More than 20% of the cluster CPU is idle ({{ $value | humanizePercentage }})"
