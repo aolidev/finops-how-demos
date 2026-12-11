@@ -69,21 +69,21 @@ The recommendation has four numbers for each container. The numbers below are fr
 lowerBound  71m      target  1101m      upperBound  2973801m
 ```
 
-- **target** is the request that VPA advises: near the 90th percentile of usage, plus a safety margin. `checkout` burns one core for 9 seconds and rests for 1 second, so its high usage is about 1 core, and the target is 1.1 cores.
-- **lowerBound** is the least that is safe. **upperBound** is the most that is useful. Both are wide in the first minutes, because the recommender has seen little data. A bound narrows as the history grows (the history decays with a half-life of 24 hours). Read the target first, and the bounds when the pod has run for days.
+- **target** is the request that VPA advises: near the 90th percentile of usage, plus a safety margin. `checkout` burns one core for 9 seconds and rests for 1 second. So its high usage is about 1 core, and the target is 1.1 cores.
+- **lowerBound** is the least that is safe. **upperBound** is the most that is useful. Both are wide in the first minutes, because the recommender has little data then. A bound narrows as the history grows (the history decays with a half-life of 24 hours). Read the target first, and the bounds after the pod runs for days.
 - The gap in money is `(request - target)` in vCPU, times 100 USD a month (the price of chapter 04). For `checkout`: (1.8 - 1.1) x 100 is about 70 USD a month. `check.sh` prints it.
 - OpenCost does not move. Mode `Off` changes no pod, so the cost of `checkout` stays at about 181 USD until a person changes the request.
 
 ## Notes
 
-- Time to the first recommendation: about 30 seconds after the VPA object exists, in the run of this chapter. The check polls up to 5 minutes. The VPA documentation says "about 5 minutes" for its own demo, and a slower laptop can need more.
-- Why mode `Off` first: it is the safe first step. You read the number, you compare it with what you know about the app, and a person changes the request in the manifest. `Initial` and `Recreate` let VPA set requests on new pods, or evict a pod to do it. Every VPA object of this tutorial stays in `Off`.
-- Memory: the recommendation shows 250Mi, the floor of the recommender for a pod. The container of `checkout` uses almost none.
+- In the run of this chapter, the first recommendation came about 30 seconds after the VPA object existed. The check polls up to 5 minutes. The VPA documentation says "about 5 minutes" for its own demo, and a slower laptop can need more.
+- Mode `Off` comes first because it is the safe step. You read the number, you compare it with what you know about the app, and a person changes the request in the manifest. `Initial` and `Recreate` let VPA set requests on new pods, or evict a pod to do it. Every VPA object of this tutorial stays in `Off`.
+- For memory, the recommendation shows 250Mi, the floor of the recommender for a pod. The container of `checkout` uses almost none.
 - `--memory-saver=true` makes the recommender track only pods that a VPA object selects. `--recommender-interval=30s` reads the metrics API twice a minute, so the demo is quick.
 - `crds.keep: false` removes the CRDs with the release. The chart default is `true`. After `terraform apply -var chapter=7`, `kubectl get crd | grep -c verticalpodautoscaler` prints 0. The namespace `vpa` stays, as it does for the namespaces of chapters 03 to 05.
 - The VPA object is in a local chart and not in the `vpa` release. Helm checks the kind of every object before it installs a CRD, so an object and its CRD cannot share a release. `depends_on` makes Terraform remove the object first.
 - Chapter 09 (Goldilocks) makes its own VPA objects, also in mode `Off`. From then on `checkout` has two. Two objects in mode `Off` change no pod.
-- The chart README says that it is "under development and is not ready for production use". This is a tutorial cluster. Do not copy these values to production without a read of the chart.
+- The chart README says that it is "under development and is not ready for production use". This is a tutorial cluster. Do not copy these values to production before you read the chart.
 
 ## Versions
 

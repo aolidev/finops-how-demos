@@ -1,6 +1,6 @@
 # Kubernetes FinOps tutorial
 
-You build a Kubernetes cluster on your laptop, one service per chapter. The first part (chapters 01 to 06) shows what each team costs and alerts you when capacity sits idle. The second part (chapters 07 to 12) shows how to right-size and scale: you read real usage, get a recommendation for each request, scale pods up and down, and add or remove a node. The tutorial needs no cloud account and costs nothing.
+You build a Kubernetes cluster on your laptop, one service per chapter. The first part (chapters 01 to 06) shows what each team costs and alerts you when capacity sits idle. The second part (chapters 07 to 12) shows how to right-size and scale. You read real usage and get a recommendation for each request. Then you scale pods up and down, and add or remove a node. The tutorial needs no cloud account and costs nothing.
 
 ## Prerequisites
 
@@ -64,6 +64,6 @@ Do the chapters in order. Each one needs the services of the chapters before it.
 terraform destroy -auto-approve
 ```
 
-You should see `Resources: 1 destroyed` for chapter 1, and one more for each chapter that you built. Docker removes the node container, and kind removes its context from `~/.kube/config`.
+You should see `Resources: N destroyed`. N is the count of all the resources of the chapters that you built. Run `terraform state list` before the destroy to see that list. Docker removes the node container, and kind removes its context from `~/.kube/config`.
 
 The tutorial cluster is named `finops-tutorial`. It does not touch the `finops-lab` cluster of the [container-cost-allocation](../container-cost-allocation/) lab. Both clusters at once need more than 12 GB: destroy one before you build the other.

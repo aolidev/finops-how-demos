@@ -74,8 +74,8 @@ For each workload the page shows the request that the workload has now, and the 
 
 ## Notes
 
-- `controller.flags.on-by-default: "true"` means no label on a namespace is needed. Goldilocks makes objects in every namespace, including `kube-system`. To limit it, turn `on-by-default` off and put the label `goldilocks.fairwinds.com/enabled=true` on the namespaces that you want. The recommender then tracks fewer pods.
-- `checkout` has two VPA objects from this chapter on: `checkout` (chapter 08, by hand) and `goldilocks-checkout`. Both are in mode `Off`, and both change no pod. Two objects in mode `Off` change nothing.
+- `controller.flags.on-by-default: "true"` means that a namespace needs no label. Goldilocks makes objects in every namespace, including `kube-system`. To limit it, turn `on-by-default` off and put the label `goldilocks.fairwinds.com/enabled=true` on the namespaces that you want. The recommender then tracks fewer pods.
+- `checkout` has two VPA objects from this chapter on: `checkout` (chapter 08, by hand) and `goldilocks-checkout`. Both are in mode `Off`, and both change no pod.
 - Goldilocks objects stay when the release goes. `terraform apply -var chapter=8` removes the controller and the dashboard, and the 18 objects stay (checked). They go when chapter 7 or lower removes the VPA CRD. The namespace `goldilocks` stays too, as for chapters 03 to 05.
 - The dashboard works behind the API server proxy. Its page sets a `base` tag, so the links for CSS and pages resolve under the proxy path. `check.sh` reads the JSON route `/api/checkout` through the proxy and needs no port-forward.
 - Targets appear a few seconds after the objects exist. In a run of this chapter the first check passed at once, because the recommender already had the usage of the pods. A cluster that starts empty needs a few minutes. The check polls for 5 minutes.

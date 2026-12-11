@@ -89,9 +89,9 @@ With a request of 50m and a target of 50%, the HPA wants 25m of usage for each p
   kubectl get --raw '/api/v1/namespaces/prometheus-system/services/prometheus-server:80/proxy/api/v1/query?query=sum(kube_pod_container_resource_requests%7Bjob%3D%22kubernetes-service-endpoints%22%2Cnamespace%3D%22hpa-demo%22%2Cresource%3D%22cpu%22%7D)' | jq '.data.result'
   ```
 
-  At 100 USD for each vCPU for a month (chapter 04), 1 replica costs 5 USD a month and 4 replicas cost 20 USD a month. The HPA pays for 20 USD only while the load lasts.
+  At 100 USD for each vCPU for a month (chapter 04), 1 replica costs 5 USD a month and 4 replicas cost 20 USD a month. You pay the 20 USD only while the load lasts.
 
-- A wrong request gives a wrong scale. The pod that uses 94m is at 188% of a 50m request and at 47% of a 200m request. With the 200m request the HPA would not scale, and you would reserve 4 times more CPU for the same work.
+- A wrong request gives a wrong scale. The pod that uses 94m is at 188% of a 50m request and at 47% of a 200m request. With the 200m request the HPA does not scale, and you reserve 4 times more CPU for the same work.
 
 - In OpenCost, group by namespace: `aggregate=namespace`. The namespace `hpa-demo` is not in `label:team`, because it has no `team` label.
 
@@ -101,8 +101,8 @@ With a request of 50m and a target of 50%, the HPA wants 25m of usage for each p
 - The image `registry.k8s.io/hpa-example` of the Kubernetes walkthrough is `amd64` only. It fails on Apple silicon with `exec format error`, so this chapter uses `busybox:1.37.0` (multi-arch).
 - The limit is 100m, twice the request. A pod cannot use more than its limit, so utilization stops near 200% and the HPA goes up in steps. This is also why 1 `load` pod keeps 4 replicas at about 64%: the maximum is 4.
 - The default scale-down window is 300 seconds. Here it is 60 seconds (`behavior.scaleDown.stabilizationWindowSeconds`), so you do not wait 5 minutes. The HPA takes the highest recommendation of the window, so it never removes a replica at the first quiet moment.
-- The HPA ignores a change of less than 10% (the tolerance). Metrics-server refreshes usage every 15 seconds, and the HPA reads it every 15 seconds.
-- `web` has no `replicas` field. If it had one, each `terraform apply` would reset the count to that field.
+- The HPA ignores a change of less than 10% (the tolerance). metrics-server refreshes usage every 15 seconds, and the HPA reads it every 15 seconds.
+- `web` has no `replicas` field. With that field, each `terraform apply` resets the count to its value.
 - Goldilocks (chapter 09) makes a VPA object for `web` too, in mode `Off`. Do not set a VPA to a mode that changes pods on the same CPU metric as an HPA: both fight over the same signal.
 - If you stop `check.sh` with `kill -9`, the load can stay on. Turn it off:
 

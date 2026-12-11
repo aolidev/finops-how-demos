@@ -52,7 +52,7 @@ The KWOK controller adds 50m to the requests. The fake node adds none: it has no
 
    You should see two nodes: the control plane, and `kwok-node-0` with the version `fake`.
 
-4. Wait 5 minutes. Then read the idle cost of the cluster (cost per month). Open a path to OpenCost first, in a second terminal: `kubectl port-forward -n opencost service/opencost 9003`.
+4. Wait 5 minutes. In a second terminal, open a path to OpenCost: `kubectl port-forward -n opencost service/opencost 9003`. Then read the idle cost of the cluster (cost per month).
 
    ```bash
    curl -s 'localhost:9003/allocation/compute?window=3m&aggregate=cluster&includeIdle=true' |
@@ -71,7 +71,7 @@ The KWOK controller adds 50m to the requests. The fake node adds none: it has no
 
 ## Look for
 
-- The node price. Prometheus holds one price for each node. Both nodes have the same CPU price, so the fake node costs 4 x 0.136986 USD an hour for CPU, and 16Gi of memory on top. That is about 449 USD a month.
+- The node price. Prometheus holds one price for each node. Both nodes have the same CPU price, so the fake node costs 4 x 0.136986 USD an hour for CPU. Its 16Gi of memory costs more on top. That is about 449 USD a month.
 
   ```promql
   node_total_hourly_cost{job="opencost"}
@@ -91,15 +91,15 @@ The KWOK controller adds 50m to the requests. The fake node adds none: it has no
   kubectl get pods -A -o wide --field-selector spec.nodeName=kwok-node-0
   ```
 
-- The taint. A team pod does not land on the fake node, because it has no toleration. Without the taint the scheduler would put real work on a node that has no kubelet.
+- The taint. A team pod does not land on the fake node, because it has no toleration. Without the taint, the scheduler puts real work on a node that has no kubelet.
 
 ## Notes
 
-- Measured in this chapter (OpenCost 1.121.4, 3 minutes after the data settles): the idle cost is 235 USD a month with the control plane only, and 676 with one fake node. The difference, 441 USD, is the node: 4 vCPUs x 100 USD, plus its memory. OpenCost prices a fake node like a real one, because it reads the node from kube-state-metrics.
+- This chapter measured the idle cost with OpenCost 1.121.4, 3 minutes after the data settles. It is 235 USD a month with the control plane only, and 676 with one fake node. The difference, 441 USD, is the node: 4 vCPUs x 100 USD, plus its memory. OpenCost prices a fake node like a real one, because it reads the node from kube-state-metrics.
 - OpenCost needs about 3 to 5 minutes after the node appears before the cost shows in the allocation API. The metric `node_cpu_hourly_cost` is there after one scrape.
-- Requests decide how many nodes you need. 5.87 vCPUs of requests fill 73% of a node of 8. Add more than 2.1 vCPUs of requests and the node is full: the next pod stays `Pending`, and it needs a second node. In production an autoscaler (Cluster Autoscaler, Karpenter) does by rule what you did by hand: it adds a node for pods that do not fit, and removes a node that nobody needs.
-- Known limit of the fake node: it has no kubelet. It has no cAdvisor data, so `container_*` series do not exist for it. Check 01 wants exactly one node, so it fails while a fake node exists. Check 03 reads the cAdvisor target of the first node. It passed in the test run, and it can fail if the fake node comes first. Run `terraform apply -var chapter=12 -var fake_nodes=0` before you run an earlier check.
-- A query that means "real nodes" filters `type!=kwok`.
+- Requests decide how many nodes you need. 5.87 vCPUs of requests fill 73% of a node of 8. Add more than 2.1 vCPUs of requests and the node is full: the next pod stays `Pending`, and it needs a second node. In production, an autoscaler such as Cluster Autoscaler or Karpenter does by rule what you did by hand. It adds a node for pods that do not fit, and removes a node that nobody needs.
+- The fake node has a known limit: it has no kubelet. It has no cAdvisor data, so `container_*` series do not exist for it. Check 01 wants exactly one node, so it fails while a fake node exists. Check 03 reads the cAdvisor target of the first node. It passed in the test run, and it can fail if the fake node comes first. Run `terraform apply -var chapter=12 -var fake_nodes=0` before you run an earlier check.
+- A query for real nodes filters on `type!=kwok`.
 - `fake_nodes` accepts 0 to 3. `terraform plan -var fake_nodes=4` stops with an error. (`terraform validate` does not read variable values.)
 - Simulated: the node. It has no kubelet, no disk and no real CPU. The price and the idle cost are real sums on a fake node. No autoscaler runs in this chapter.
 - The chart says to set `hostNetwork: true` on a kind cluster, so `12-nodes/values.yaml` sets it.

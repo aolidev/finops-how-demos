@@ -68,9 +68,9 @@ The request adds 50m to the node. The pods request about 5.87 of 8 cores after t
 
 ## Notes
 
-- Last value only. metrics-server answers "how much now". It cannot answer "how much last week". The recommender of chapter 08 builds its own history from these values.
-- Without this chapter, `kubectl top`, HPA and VPA fail with "Metrics API not available". Trap 4 of `AGENTS.md`.
-- `--kubelet-insecure-tls` skips the check of the kubelet certificate. The kind kubelet certificate is not signed by the cluster CA. In production the certificate is signed, and you do not set this flag.
+- metrics-server keeps only the last value. It answers "how much now". It cannot answer "how much last week". The recommender of chapter 08 builds its own history from these values.
+- Without this chapter, `kubectl top`, HPA and VPA fail with "Metrics API not available". This is trap 4 of `AGENTS.md`.
+- `--kubelet-insecure-tls` skips the check of the kubelet certificate. The cluster CA does not sign the kind kubelet certificate. In production the certificate has a valid signature, and you do not set this flag.
 - The chart appends `args` to its own `defaultArgs`, so the resolution of 15 seconds stays.
 - The chart does not set a namespace, so `07-metrics-server.tf` sets `kube-system`, where the upstream manifests live.
 
