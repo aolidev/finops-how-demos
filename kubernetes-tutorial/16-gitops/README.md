@@ -1,12 +1,12 @@
 # Chapter 16: GitOps
 
-You need chapters 13 and 14, and the namespace `platform` from chapter 02. After this chapter the CPU request of a workload is one line in git, and Argo CD puts the cluster back to that line when someone changes it by hand.
+You need chapters 13 and 14, and the namespace `platform` from chapter 02. After this chapter, the CPU request of a workload is one line in git. When someone changes the request by hand, Argo CD puts the cluster back to that line.
 
 ## Why
 
 A request is a cost decision. In chapters 13 to 15 you set the rules around it: a policy, a quota and a budget. But a person with `kubectl` can still change a request in one command. Nobody reviews that change, and nobody knows who made it.
 
-GitOps moves the decision to git. The request of a workload is a line in a file. A change to the line has an author and a review. Argo CD reads the file and makes the cluster equal to it. A change by hand is drift: the cluster no longer matches git. Argo CD shows the drift and puts the git value back.
+**GitOps** moves the decision to git. The request of a workload is a line in a file. A change to the line has an author and a review. Argo CD reads the file and makes the cluster equal to it. A change by hand is **drift**: the cluster no longer matches git. Argo CD shows the drift and puts the git value back.
 
 ## What
 
@@ -90,26 +90,26 @@ The manifest passes the policy of chapter 13 (it has a `team` label and requests
    terraform apply -var chapter=16 -var gitops_repo_url=https://github.com/<you>/finops-how-demos.git -var gitops_revision=<your branch>
    ```
 
-   Argo CD reads git every 3 minutes at most, so the new request arrives within about 3 minutes.
+   The Argo CD docs say that it reads git every 120 seconds, plus up to 60 seconds of jitter. We did not measure this. So the new request arrives within about 3 minutes.
 
 ## Look for
 
 - The line `cpu: 25m` in `16-gitops/team/reports.yaml`. This one line is a cost decision: 25m of a vCPU is about 2.50 USD a month.
 - `Synced` and `OutOfSync`. `Synced` means that the cluster equals git. `OutOfSync` means that it does not.
-- `Healthy` and `Progressing`. They are about the pods (are they ready?), not about git.
-- The time of the heal. A change by hand is seen at once, because Argo CD watches the cluster. A change in git waits for the next read of the repository.
-- Kyverno and the quota stay on. A manifest in git with no `team` label is refused in mode `Deny`, and a manifest that goes over the quota is refused too. Git does not bypass the controls of chapters 13 and 14.
+- `Healthy` and `Progressing`. They tell you if the pods are ready. They do not compare the cluster with git.
+- The time of the heal. Argo CD sees a change by hand at once, because it watches the cluster. A change in git waits for the next read of the repository.
+- Kyverno and the quota stay on. In mode `Deny`, Kyverno refuses a manifest in git with no `team` label. The quota refuses a manifest that goes over it. Git does not bypass the controls of chapters 13 and 14.
 
 ## Notes
 
 - Drift is a difference between what runs and what git says. `selfHeal: true` makes Argo CD remove it. `prune: true` makes Argo CD delete an object that you removed from git.
 - Terraform installs the platform here. Argo CD owns one workload. In production, git also holds the policies, the quotas and the budget files, and Argo CD applies them all.
 - Flux does the same work and has no page.
-- The server runs plain HTTP inside the cluster (`server.insecure`). Anonymous read-only access (`users.anonymous.enabled`, `policy.default: role:readonly`) means that no password is typed or stored. Argo CD still makes its own `admin` Secret in the cluster. It is not in this repository. Production turns anonymous access off and uses single sign-on.
+- The server runs plain HTTP inside the cluster (`server.insecure`). Anonymous read-only access (`users.anonymous.enabled`, `policy.default: role:readonly`) means that nobody types or stores a password. Argo CD still makes its own `admin` Secret in the cluster. It is not in this repository. Production turns anonymous access off and uses single sign-on.
 - The chart has no switch for the ApplicationSet controller, so `applicationSet.replicas: 0` runs no pod.
 - `crds.keep: false` removes the Argo CD CRDs with the release. The default keeps them.
 - The finalizer `resources-finalizer.argocd.argoproj.io` makes Argo CD delete `reports` before the `Application` goes. Terraform removes `gitops-objects` first (`depends_on`), while Argo CD still runs, so no finalizer is stuck.
-- Chapter 16 needs GitHub, as every chapter needs a chart repository. If GitHub is not reachable, the `Application` shows an error and `reports` is not made.
+- Chapter 16 needs GitHub, as every chapter needs a chart repository. If GitHub is not reachable, the `Application` shows an error and Argo CD does not make `reports`.
 - Go back to chapter 15 with `terraform apply -var chapter=15`. The namespace `argocd`, the CRDs and `reports` go. The step takes about 40 seconds, because Terraform waits for the finalizer.
 
 ## Versions
