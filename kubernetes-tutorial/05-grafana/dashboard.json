@@ -1,0 +1,67 @@
+{
+  "uid": "finops-showback",
+  "title": "FinOps showback",
+  "tags": ["finops"],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "refresh": "1m",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Monthly cost per team (USD)",
+      "description": "CPU and memory allocation of each pod times the node price, summed by the team label, times 730 hours. The same numbers as costs.sh.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 0, "min": 0 }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{label_team}}",
+          "expr": "sum by (label_team) ((container_cpu_allocation{job=\"opencost\"} * on (node) group_left () node_cpu_hourly_cost{job=\"opencost\"} + container_memory_allocation_bytes{job=\"opencost\"} / 1073741824 * on (node) group_left () node_ram_hourly_cost{job=\"opencost\"}) * on (namespace, pod) group_left (label_team) kube_pod_labels{job=\"opencost\", label_team!=\"\"}) * 730"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Idle CPU share of the cluster",
+      "description": "1 minus the CPU that pods requested, over the CPU that the node can allocate. Nobody asked for this part, and you still pay for it.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "decimals": 0, "min": 0, "max": 1 }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "1 - sum(kube_pod_container_resource_requests{job=\"kubernetes-service-endpoints\", resource=\"cpu\"}) / sum(kube_node_status_allocatable{job=\"kubernetes-service-endpoints\", resource=\"cpu\"})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "CPU request against usage per team (cores)",
+      "description": "The request is what the team pays for. The usage is what the team needs. The gap is waste.",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{label_team}} request",
+          "expr": "sum by (label_team) (kube_pod_container_resource_requests{job=\"kubernetes-service-endpoints\", resource=\"cpu\"} * on (namespace, pod) group_left (label_team) kube_pod_labels{job=\"opencost\", label_team!=\"\"})"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "{{label_team}} usage",
+          "expr": "sum by (label_team) (rate(container_cpu_usage_seconds_total{job=\"kubernetes-nodes-cadvisor\", container!=\"\"}[5m]) * on (namespace, pod) group_left (label_team) kube_pod_labels{job=\"opencost\", label_team!=\"\"})"
+        }
+      ]
+    }
+  ]
+}
