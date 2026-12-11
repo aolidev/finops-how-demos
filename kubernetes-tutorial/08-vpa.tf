@@ -23,9 +23,10 @@ resource "helm_release" "vpa" {
 # A custom resource never goes in the release of its CRD (C9). depends_on also makes
 # Terraform remove this release before the CRDs at a lower chapter.
 resource "helm_release" "vpa_objects" {
-  count      = var.chapter >= 8 ? 1 : 0
-  name       = "vpa-objects"
-  chart      = "${path.module}/08-vpa/chart"
-  namespace  = "checkout"
-  depends_on = [helm_release.vpa]
+  count     = var.chapter >= 8 ? 1 : 0
+  name      = "vpa-objects"
+  chart     = "${path.module}/08-vpa/chart"
+  namespace = "checkout"
+  # teams owns the namespace checkout: keep this release inside its lifetime.
+  depends_on = [helm_release.vpa, helm_release.teams]
 }

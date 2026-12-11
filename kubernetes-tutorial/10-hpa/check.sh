@@ -19,6 +19,7 @@ hpa() { k get hpa web -o jsonpath="$1"; }
 util() { hpa '{.status.currentMetrics[0].resource.current.averageUtilization}'; }
 metric() { [ -n "$(util)" ]; }
 replicas() { hpa '{.status.currentReplicas}'; }
+one() { [ "$(replicas)" = 1 ]; }
 scaled() { [ "$(replicas)" -ge 2 ] 2>/dev/null; }
 # poll <function>: run it every 10 seconds, up to 5 minutes.
 poll() { for _ in $(seq 30); do "$1" && return 0; sleep 10; done; return 1; }
@@ -30,6 +31,9 @@ trap 'k scale deployment load --replicas="$load" >/dev/null' EXIT
 poll metric || { echo "fail: HPA web reports no CPU metric after 5 minutes, check chapter 07 (kubectl top pods -n hpa-demo)" >&2; exit 1; }
 echo "ok: HPA web reads CPU: $(util)% of the request, $(replicas) replica"
 
+# A rerun within the scale-down window starts above 1 replica: wait, so the scale-up below is caused by this run.
+k scale deployment load --replicas=0 >/dev/null
+poll one || { echo "fail: web did not go back to 1 replica in 5 minutes (now $(replicas))" >&2; exit 1; }
 k scale deployment load --replicas=1 >/dev/null
 start=$SECONDS
 poll scaled || { echo "fail: HPA web has $(replicas) replica 5 minutes after the load started (CPU $(util)%)" >&2; exit 1; }
