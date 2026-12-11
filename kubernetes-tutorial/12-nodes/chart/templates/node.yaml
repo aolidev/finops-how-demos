@@ -1,0 +1,29 @@
+{{- range $i := until (int .Values.count) }}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: kwok-node-{{ $i }}
+  annotations:
+    node.alpha.kubernetes.io/ttl: "0"
+    kwok.x-k8s.io/node: fake
+  labels:
+    beta.kubernetes.io/arch: amd64
+    beta.kubernetes.io/os: linux
+    kubernetes.io/arch: amd64
+    kubernetes.io/hostname: kwok-node-{{ $i }}
+    kubernetes.io/os: linux
+    kubernetes.io/role: agent
+    node-role.kubernetes.io/agent: ""
+    type: kwok
+spec:
+  taints:
+    - key: kwok.x-k8s.io/node
+      value: fake
+      effect: NoSchedule
+status:
+  allocatable: {cpu: {{ $.Values.cpu | quote }}, memory: {{ $.Values.memory }}, pods: {{ $.Values.pods | quote }}}
+  capacity: {cpu: {{ $.Values.cpu | quote }}, memory: {{ $.Values.memory }}, pods: {{ $.Values.pods | quote }}}
+  nodeInfo: {architecture: amd64, kubeletVersion: fake, kubeProxyVersion: fake, operatingSystem: linux}
+  phase: Running
+{{- end }}
