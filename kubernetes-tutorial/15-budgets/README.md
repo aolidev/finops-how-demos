@@ -1,6 +1,6 @@
 # Chapter 15: Budgets
 
-You need chapters 06 and 14. Chapter 05 gives the dashboard page, and you need it for the last step. After this chapter a number that your team agreed on sits next to the cost of each team, and an alert tells a person when the cost goes over it.
+You need chapters 06 and 14. Chapter 05 gives the dashboard page, and you need it for the last step. After this chapter a number that your team agreed on sits next to the cost of each team. An alert tells a person when the cost goes over it.
 
 ## Why
 
@@ -84,12 +84,12 @@ Simulated: the cost is the run rate. It is the cost of one hour of the pods that
 ## Notes
 
 - The rules are in `recording_rules.yml`, not in `alerting_rules.yml`. Helm merges maps and replaces lists. The key `groups` is a list, and chapter 06 owns the one in `alerting_rules.yml`. If this chapter wrote it, `IdleCpuShareHigh` would be gone. The chart loads `recording_rules.yml` by default, and one Prometheus rule file can hold both kinds of rule. The check proves it: it wants `IdleCpuShareHigh` in the rules API too.
-- The budget series is a rule: `expr: vector(150)` plus a label. It is the shortest way to put a number into Prometheus, and it keeps the number in the same file as the rule that uses it. A real cluster may load budgets from a database or a file of a finance tool.
+- The budget series is a rule: `expr: vector(150)` plus a label. It is the shortest way to put a number into Prometheus. It also keeps the number in the same file as the rule that uses it. A real cluster may load budgets from a database or a file of a finance tool.
 - The dashboard comes from `15-budgets/dashboard.json`. Chapter 05 loads every `NN-slug/dashboard.json` up to the chapter number, so chapter 05 has no edit for this one. A new dashboard makes the Grafana pod restart. Set `chapter` back to 14, and the rules and the dashboard go.
 - Filter on `job`. The `Ceiling` column uses `job="kubernetes-service-endpoints"`. OpenCost exports other `kube_*` series, and a query without the filter can count twice (Trap 2).
 - A warning at 80% is one more rule: copy `TeamOverBudget`, use `> 0.8 *` on the budget, and give it `severity: warning`. Teams then hear about it before they are over.
 - The cost is a run rate, so a team that adds a pod for one hour moves the number at once. `for: 1m` is short so that you can see the alert in 5 minutes. Production uses a longer `for`, or the spend of the month so far.
-- A quota stops a pod, and a budget only tells a person. A team can be under its quota and over its budget. `checkout` is so: 181 USD is under its ceiling of 200 USD and over its budget of 150 USD. The two controls answer two questions: "can this pod start" and "is this still the plan".
+- A quota stops a pod, and a budget only tells a person. A team can be under its quota and over its budget. `checkout` is an example: 181 USD is under its ceiling of 200 USD and over its budget of 150 USD. The two controls answer two questions: "can this pod start" and "is this still the plan".
 - `platform` costs about 66 USD with `reports` (chapter 16) and `orphan` (chapter 13) on top. It stays under 80.
 
 ## Versions

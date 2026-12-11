@@ -1,6 +1,6 @@
 # Chapter 13: Policy
 
-You need chapter 12. After this chapter you can refuse a pod that has no owner or no request, and you can say why you turn the rule on in three steps.
+You need chapter 12. After this chapter you can refuse a pod that has no owner or no request. You can also say why you turn the rule on in three steps.
 
 ## Why
 
@@ -27,7 +27,7 @@ Kyverno is an admission webhook. The API server asks it about each pod that is m
 | `13-policy/chart/templates/` | `policies.yaml` (the two policies) and `orphan.yaml`. |
 | `13-policy/check.sh` | Reads the action and the owner from the cluster, and checks what must be true for that pair. |
 
-The policies match pods in `checkout`, `search`, `data`, `platform` and `policy-demo` only. The services of chapters 01 to 12 have no `team` label, and a rule on the whole cluster in mode `Deny` would stop the next Prometheus pod. `orphan` is a Deployment in `policy-demo`. With `orphan_team` empty it has no label and no request, and it is busy for 1 second in 40. At rest the chapter adds 50m of CPU requests to the node.
+The policies match pods in `checkout`, `search`, `data`, `platform` and `policy-demo` only. The services of chapters 01 to 12 have no `team` label. A rule on the whole cluster in mode `Deny` would stop the next Prometheus pod. `orphan` is a Deployment in `policy-demo`. With `orphan_team` empty it has no label and no request, and it is busy for 1 second in 40. At rest the chapter adds 50m of CPU requests to the node.
 
 ## How
 
@@ -99,7 +99,8 @@ The policies match pods in `checkout`, `search`, `data`, `platform` and `policy-
 ## Notes
 
 - Simulated: the offender. `orphan` stands for a workload that a team forgot to label. It is real work for the API server and OpenCost, and it is the only pod that breaks the rules.
-- Audit, fix, Deny is the order for production too. Audit shows what would break. You fix the owners. Then Deny refuses only new offenders. Deny first stops a rollout. Try it: `terraform apply -var chapter=13 -var policy_action=Deny` with `orphan_team` empty fails, because the API server refuses the change to the Deployment `orphan`. The failed apply leaves the release in a failed state, and the next apply can print `inconsistent result` once. Run it again and the plan says `No changes`.
+- Audit, fix, Deny is the order for production too. Audit shows what would break. You fix the owners. Then Deny refuses only new offenders. If you turn on Deny first, it stops a rollout. Try it: `terraform apply -var chapter=13 -var policy_action=Deny` with `orphan_team` empty fails, because the API server refuses the change to the Deployment `orphan`. The failed apply leaves the release in a failed state, and the next apply can print `inconsistent result` once. Run it again and the plan says `No changes`.
+- Going back from `-var policy_action=Deny` to the defaults (`Audit`, `orphan_team` empty) fails with `Error upgrading chart`. The `Deny` policy refuses the unlabeled `orphan` before the policy changes to `Audit`. Keep `-var orphan_team=platform` on that apply. Or apply `Audit` with the owner first, then remove the owner.
 - `failurePolicy: Ignore` is set on each policy. If the Kyverno pod is down, the API server lets the pod in and the rule does not run. The default is `Fail`, which refuses every pod in the governed namespaces while Kyverno is down. The laptop uses `Ignore`. Production uses `Fail` and three replicas of the admission controller. The webhooks that Kyverno keeps at `Fail` (for the policy objects, for exceptions) only cover Kyverno's own kinds.
 - The rule for namespaces is a list in `13-policy/chart/values.yaml`. What is left in `__unallocated__` after this chapter is the platform: kube-system, Prometheus, OpenCost, Grafana and the other services. Check with `aggregate=namespace`. Production matches all namespaces, gives the platform an owner label, and records each exemption in a `PolicyException`.
 - `ValidatingPolicy` has `autogen`: a rule on pods is also written for Deployments, StatefulSets, DaemonSets, Jobs and CronJobs, and the CEL is rewritten to `object.spec.template.spec`. `kubectl get validatingpolicy require-requests -o yaml` shows it in `status.autogen`.
