@@ -1,0 +1,22 @@
+# Chapter 13 settings for the kyverno chart.
+# Defaults are 100m for each controller. 25m for the two that stay keeps the node
+# inside the request budget of the tutorial (C16).
+admissionController:
+  replicas: 1
+  container:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+reportsController:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+# Background scans for reports run in the reports controller.
+# The background controller only does generate and mutate-existing, the cleanup controller only cleanup policies.
+backgroundController:
+  enabled: false
+cleanupController:
+  enabled: false

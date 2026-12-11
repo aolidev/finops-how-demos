@@ -1,0 +1,5 @@
+apiVersion: v2
+name: policy-objects
+description: Two Kyverno ValidatingPolicy objects, and the workload orphan that breaks both.
+type: application
+version: 0.1.0
