@@ -130,6 +130,7 @@ Why this line, which a reader must decode once: chapter 04 adds a scrape job and
 
 - Bash, `set -euo pipefail`, passes `shellcheck`. Runs from `kubernetes-tutorial/`: `./NN-slug/check.sh`.
 - First line of work: `export KUBECONFIG="${KUBECONFIG:-$(terraform output -raw kubeconfig_path)}"`.
+- Second line: `[ -f "$KUBECONFIG" ] || { echo "fail: no kubeconfig, run terraform apply first" >&2; exit 1; }`. Without it, a failed `terraform output` leaves KUBECONFIG empty and kubectl falls back to `~/.kube/config`, another cluster (found in REC-2041).
 - It needs no port-forward. It reads services through the API server proxy: `kubectl get --raw "/api/v1/namespaces/<ns>/services/<service>:<port>/proxy/<path>"`.
 - Metrics arrive late. A check polls (10 seconds, up to 5 minutes), then fails with one line that says what is missing.
 - It asserts only facts that are true within 5 minutes. Idle cost needs about 15 minutes to settle, so no check asserts an idle number.
