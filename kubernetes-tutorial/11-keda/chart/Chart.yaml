@@ -1,0 +1,5 @@
+apiVersion: v2
+name: keda-demo-objects
+description: A simulated queue, a worker that sleeps, and the ScaledObject that scales the worker.
+type: application
+version: 0.1.0

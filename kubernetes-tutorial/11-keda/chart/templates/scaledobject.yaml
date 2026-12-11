@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  namespace: {{ .Release.Namespace }}
+spec:
+  scaleTargetRef:
+    name: worker
+  minReplicaCount: 0
+  maxReplicaCount: {{ .Values.maxWorkers }}
+  pollingInterval: {{ .Values.pollingInterval }}
+  cooldownPeriod: {{ .Values.cooldownPeriod }}
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: {{ .Values.prometheusAddress }}
+        # The job filter keeps one series: the metric comes from kube-state-metrics only (Trap 2).
+        query: 'sum(kube_deployment_spec_replicas{job="kubernetes-service-endpoints",namespace="{{ .Release.Namespace }}",deployment="queue"})'
+        threshold: {{ .Values.threshold | quote }}

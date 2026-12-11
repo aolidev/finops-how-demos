@@ -1,0 +1,10 @@
+# The numbers that the README talks about.
+maxWorkers: 3
+# KEDA reads the trigger every 15 seconds while the worker is at zero.
+pollingInterval: 15
+# Seconds with no work before the worker goes from 1 to 0.
+cooldownPeriod: 30
+# One worker for each waiting message.
+threshold: 1
+# The Prometheus of chapter 03.
+prometheusAddress: http://prometheus-server.prometheus-system.svc.cluster.local:80
