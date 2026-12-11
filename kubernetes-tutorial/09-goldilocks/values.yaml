@@ -1,0 +1,24 @@
+# Chapter 09 settings for the goldilocks chart.
+# Chapters 07 and 08 own metrics-server and VPA, so the two subcharts stay off.
+vpa:
+  enabled: false
+metrics-server:
+  enabled: false
+controller:
+  flags:
+    # Watch every namespace, with no label on it.
+    on-by-default: "true"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 256Mi
+dashboard:
+  # The default is 2 replicas. One is enough, and it saves 25m.
+  replicaCount: 1
+  flags:
+    # Show every namespace in the list of the page.
+    on-by-default: "true"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 256Mi
