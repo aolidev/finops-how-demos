@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gitops-objects
+description: One Argo CD Application that keeps the workload reports equal to git.
+type: application
+version: 0.1.0

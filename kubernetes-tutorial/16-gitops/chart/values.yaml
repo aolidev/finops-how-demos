@@ -1,0 +1,4 @@
+# Where Argo CD reads. 16-gitops.tf sets repoURL and revision from two variables (C18).
+repoURL: https://github.com/aolidev/finops-how-demos.git
+revision: main
+path: kubernetes-tutorial/16-gitops/team

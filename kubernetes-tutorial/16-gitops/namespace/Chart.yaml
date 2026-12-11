@@ -1,0 +1,5 @@
+apiVersion: v2
+name: argocd-namespace
+description: The namespace argocd, so that a step down to chapter 15 removes it.
+type: application
+version: 0.1.0
