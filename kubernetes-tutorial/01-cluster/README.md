@@ -81,7 +81,7 @@ You should see an empty list. Run the apply again to get the cluster back.
 
 ## Notes
 
-- The node is a Docker container. On a cloud provider the node is a virtual machine, and its price per hour is fixed by its size. Here the "size" is the CPU limit of Docker, and the lab uses a price of 100 USD per vCPU per month.
+- The node is a Docker container. On a cloud provider the node is a virtual machine, and its size sets its price per hour. Here the "size" is the CPU limit of Docker, and the lab uses a price of 100 USD per vCPU per month.
 - Capacity costs the same when the node is idle. This is why later chapters look for **idle** capacity: capacity that nobody requested.
 - The cluster has no `count`. Every later chapter needs it, so a lower `chapter` never removes it.
 - A change to `name`, `node_image` or `wait_for_ready` destroys and creates the cluster. The provider has no update in place.

@@ -1,6 +1,6 @@
 # Chapter 06: Alertmanager
 
-You need chapters 03 and 04. After this chapter an alert tells you when the cluster has too much idle CPU, and you can read that alert in Alertmanager.
+You need chapters 03 and 04. Chapter 05 is not required. After this chapter an alert tells you when the cluster has too much idle CPU, and you can read that alert in Alertmanager.
 
 ## Why
 
@@ -8,7 +8,7 @@ A cost number that nobody reads changes nothing. A chart on a wall does not tell
 
 ## What
 
-Three parts work together. Each does one job.
+Four parts work together. Each does one job.
 
 ```text
 rule  ->  Prometheus  ->  Alertmanager  ->  receiver
@@ -75,16 +75,16 @@ The receiver is a **null receiver**. It has a name and nothing else, so Alertman
 
 ## Look for
 
-- **The alert.** The labels hold the name of the rule and the `severity` of the rule. The annotation holds the idle share as a percentage.
-- **The state.** `active` means that Alertmanager received the alert and no silence hides it. Prometheus has two other states for a rule: `pending` (true, but not yet for 1 minute) and `firing`. Only a firing alert reaches Alertmanager.
-- **The rule in Prometheus.** Open the Prometheus rules API and find `IdleCpuShareHigh`.
+- The labels of the alert hold the name of the rule and the `severity` of the rule. The annotation holds the idle share as a percentage.
+- The state `active` means that Alertmanager received the alert and no silence hides it. Prometheus has two other states for a rule: `pending` (true, but not yet for 1 minute) and `firing`. Only a firing alert reaches Alertmanager.
+- Open the Prometheus rules API and find `IdleCpuShareHigh`.
 
   ```bash
   kubectl get --raw "/api/v1/namespaces/prometheus-system/services/prometheus-server:80/proxy/api/v1/rules?type=alert" | jq '.data.groups[].rules[] | {name, state, health}'
   ```
 
   You should see `"state": "firing"` and `"health": "ok"`.
-- **The pods.**
+- Look at the pods.
 
   ```bash
   kubectl get pods -n prometheus-system
@@ -94,13 +94,13 @@ The receiver is a **null receiver**. It has a name and nothing else, so Alertman
 
 ## Notes
 
-- **A later file wins.** Chapter 03 sets `alertmanager.enabled: false`. This chapter sets it to `true`. Terraform loads the files in chapter order, so the value of chapter 06 wins. Set `chapter` back to 5, and the pod goes away at once. The rule leaves the Prometheus rules API after about 1 minute.
-- **Filter on `job`.** The rule uses `job="kubernetes-service-endpoints"` for kube-state-metrics. OpenCost exports the same request metric. Without the filter, the sum counts every request twice, and the idle share is wrong.
-- **The threshold fits the tutorial.** About 28% of the CPU is idle, and the threshold is 20%, so the alert fires. In a real cluster you pick a number that is true only when something is wrong.
-- **`for: 1m`.** A rule that is true for one moment is noise. Production rules use 10 minutes or more. This tutorial uses 1 minute so that you can see the alert in 5 minutes.
-- **No disk.** Alertmanager keeps its silences on a 2Gi volume by default. This chapter turns that off. The tutorial cluster is not kept, and a volume that nobody reads is cost.
-- **Receivers.** Production sends the alert to a chat, a pager, or a ticket. That needs a secret, such as a webhook URL. The tutorial leaves it out.
-- **Alert on cost.** The cost number is real money, so a rule on cost, such as "the cost of a team grew by 20% in a week", is the next step. It needs history that a new cluster does not have.
+- A later file wins. Chapter 03 sets `alertmanager.enabled: false`. This chapter sets it to `true`. Terraform loads the files in chapter order, so the value of chapter 06 wins. Set `chapter` back to 5, and the pod goes away at once. The rule leaves the Prometheus rules API after about 1 minute.
+- Filter on `job`. The rule uses `job="kubernetes-service-endpoints"` for kube-state-metrics. OpenCost exports the same request metric. Without the filter, the sum counts every request twice, and the idle share is wrong.
+- The threshold fits the tutorial. About 28% of the CPU is idle, and the threshold is 20%, so the alert fires. In a real cluster you pick a number that is true only when something is wrong.
+- The rule has `for: 1m`. A rule that is true for one moment is noise. Production rules use 10 minutes or more. This tutorial uses 1 minute so that you can see the alert in 5 minutes.
+- Alertmanager keeps its silences on a 2Gi volume by default. This chapter turns that off. The tutorial cluster is not kept, and a volume that nobody reads is cost.
+- Production sends the alert to a chat, a pager, or a ticket. That needs a secret, such as a webhook URL. The tutorial leaves it out.
+- The cost number is real money, so a rule on cost, such as "the cost of a team grew by 20% in a week", is the next step. It needs history that a new cluster does not have.
 
 ## Versions
 

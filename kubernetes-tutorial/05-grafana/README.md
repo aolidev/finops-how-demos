@@ -22,8 +22,8 @@ The dashboard has three panels:
 | Panel | The question it answers |
 | :-- | :-- |
 | Monthly cost per team | What does each team pay for a month of 730 hours? |
-| CPU request against usage per team | How much of the request does the team really use? |
 | Idle CPU share of the cluster | How much of the node did nobody request? |
+| CPU request against usage per team | How much of the request does the team really use? |
 
 ## How
 
@@ -68,20 +68,20 @@ data       100         100
 platform   60          60
 ```
 
-- **The gap in the third panel.** `checkout` requests 1.8 cores and uses less than 0.5. The line for the request is flat. The line for the usage is low. The distance between them is waste that the team pays for.
-- **The idle share.** It is about 27%: the cluster has 8 cores, and the pods request about 5.8. Chapter 06 turns this number into an alert.
-- **Empty panels** in the first minutes are normal. Wait for two scrapes of one minute each.
+- In the third panel, `checkout` requests 1.8 cores and uses less than 0.5. The line for the request is flat. The line for the usage is low. The distance between them is waste that the team pays for.
+- The idle share in the second panel is about 28%: the cluster has 8 cores, and the pods request about 5.8. Chapter 06 turns this number into an alert.
+- Empty panels in the first minutes are normal. Wait for two scrapes of one minute each.
 
 ## Notes
 
-- **Data stays in Prometheus.** Grafana holds no cost data. A dashboard is a saved list of PromQL queries and a drawing for each.
-- **Filter on `job`.** The team label comes from `kube_pod_labels{job="opencost"}`. The requests come from kube-state-metrics, `job="kubernetes-service-endpoints"`. Without the filter, a query counts each request twice.
-- **Cost per team in PromQL.** OpenCost exports `container_cpu_allocation` and the node price `node_cpu_hourly_cost`. The query multiplies them, adds the memory in the same way, joins the team label by `namespace` and `pod`, sums by team, and multiplies by 730.
-- **Provisioned, not clicked.** The datasource and the dashboard are in files. A fresh install gives the same page, and a reader can see every change in `git diff`. The dashboard has a fixed `uid`, so a link to it never breaks.
-- **How the dashboard gets into the chart.** The chart key `file:` reads from inside the chart folder, so it cannot read our file. `05-grafana.tf` reads `dashboard.json` and passes it to the chart as inline `json:` text with `yamlencode`.
-- **Access.** Anonymous visitors get the Viewer role: they read, and they cannot save. The chart makes a random admin login and keeps it in the Secret `grafana`. The login is not in this repository.
-- **Grafana 15 chart.** Chart 15.0.0 is a new major version, and it checks the values against a schema. A wrong type fails the install. The pod needs more than 256 MiB of memory: it was killed at that limit, so the limit here is 1 GiB.
-- **In production** you sign in with your company login, not with anonymous access. You also keep dashboards in git, as here.
+- Data stays in Prometheus. Grafana holds no cost data. A dashboard is a saved list of PromQL queries and a drawing for each.
+- Filter on `job`. The team label comes from `kube_pod_labels{job="opencost"}`. The requests come from kube-state-metrics, `job="kubernetes-service-endpoints"`. Without the filter, a query counts each request twice.
+- OpenCost exports `container_cpu_allocation` and the node price `node_cpu_hourly_cost`. The query multiplies them, adds the memory in the same way, joins the team label by `namespace` and `pod`, sums by team, and multiplies by 730.
+- The datasource and the dashboard are in files. A fresh install gives the same page, and a reader can see every change in `git diff`. The dashboard has a fixed `uid`, so a link to it never breaks.
+- The chart key `file:` reads from inside the chart folder, so it cannot read our file. `05-grafana.tf` reads `dashboard.json` and passes it to the chart as inline `json:` text with `yamlencode`.
+- Anonymous visitors get the Viewer role: they read, and they cannot save. The chart makes a random admin login and keeps it in the Secret `grafana`. The login is not in this repository.
+- Chart 15.0.0 is a new major version, and it checks the values against a schema. A wrong type fails the install. The pod needs more than `256Mi` of memory: Kubernetes killed it at that limit, so the limit here is `1Gi`.
+- In production, people sign in with the company login, and anonymous access is off. Dashboards stay in git, as here.
 
 ## Versions
 

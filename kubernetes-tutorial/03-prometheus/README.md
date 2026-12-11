@@ -1,6 +1,6 @@
 # Chapter 03: Prometheus
 
-You need chapter 01 (chapter 02 is not required). After this chapter you can compare what each namespace asked for with what it used.
+You need chapter 01 (chapter 02 is not required). After this chapter you can compare what each namespace requested with what it used.
 
 ## Why
 
@@ -74,9 +74,9 @@ Prometheus calls each source a **job**. This chapter adds one Helm release, `pro
 
 ## Look for
 
-Compare the two answers. `kube-system` requested about 0.95 cores and used about 0.06. The difference is capacity that is reserved but idle. You pay for it.
+Compare the two answers. `kube-system` requested about 0.95 cores and used about 0.06. The difference is waste: capacity that is reserved but not used. You pay for it.
 
-`prometheus-system` used CPU, but it asked for nothing, so it has no row in step 4. A pod with no request is a risk: the scheduler does not count it. Chapter 02 gives each team a request on purpose.
+`prometheus-system` used CPU, but it requested nothing, so it has no row in step 4. A pod with no request is a risk: the scheduler does not count it. Chapter 02 gives each team a request on purpose.
 
 Divide the two queries to see one number for each namespace. It is the share of the request that the namespace uses.
 
@@ -96,13 +96,13 @@ You should see `prometheus-server`, `prometheus-kube-state-metrics` and `prometh
 
 ## Notes
 
-- **Always filter on `job`.** From chapter 04, OpenCost exports `kube_pod_container_resource_requests` too, with `job="opencost"`. A query with no `job` filter counts each request twice. `kubernetes-service-endpoints` is the kube-state-metrics job, so the query stays correct.
-- **`container!=""` is needed.** cAdvisor also reports one series for the whole pod, with an empty `container` label. Without the filter, usage counts twice.
-- **Requests are a gauge. Usage is a counter.** `container_cpu_usage_seconds_total` only grows, so you take `rate()` to get cores. The unit is CPU seconds per second.
-- **The check uses `kube-system`.** It does not need a team workload, so it passes at chapter 03 on an empty cluster.
-- **The values line.** `03-prometheus.tf` has one `for` expression. It finds every file `NN-slug/prometheus-values.yaml` and keeps those whose number is at most `var.chapter`. `fileset` lists the files. `substr` and `parseint` read the two digits. Chapter 04 adds a scrape job, and chapter 06 turns Alertmanager on. They each add a file in their own folder, so no chapter edits this one. A later file wins.
-- **Going back.** `terraform apply -var chapter=2` removes Prometheus and the data that it stored.
-- **In production** many teams install `kube-prometheus-stack`: it installs Prometheus, Grafana, Alertmanager and an operator in one chart. This tutorial installs one service for each chapter, so it uses the plain `prometheus` chart.
+- Always filter on `job`. From chapter 04, OpenCost exports `kube_pod_container_resource_requests` too, with `job="opencost"`. A query with no `job` filter counts each request twice. `kubernetes-service-endpoints` is the kube-state-metrics job, so the query stays correct.
+- The filter `container!=""` is necessary. cAdvisor also reports one series for the whole pod, with an empty `container` label. Without the filter, usage counts twice.
+- Requests are a gauge. Usage is a counter. `container_cpu_usage_seconds_total` only grows, so you take `rate()` to get cores. The unit is CPU seconds per second.
+- The check uses `kube-system`. It does not need a team workload, so it passes at chapter 03 on an empty cluster.
+- `03-prometheus.tf` has one `for` expression. It finds every file `NN-slug/prometheus-values.yaml` and keeps those whose number is at most `var.chapter`. `fileset` lists the files. `substr` and `parseint` read the two digits. Chapter 04 adds a scrape job, and chapter 06 turns Alertmanager on. They each add a file in their own folder, so no chapter edits this one. A later file wins.
+- `terraform apply -var chapter=2` removes Prometheus and the data that it stored.
+- In production, many teams install `kube-prometheus-stack`: it installs Prometheus, Grafana, Alertmanager and an operator in one chart. This tutorial installs one service for each chapter, so it uses the plain `prometheus` chart.
 
 ## Versions
 

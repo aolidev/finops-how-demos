@@ -4,11 +4,11 @@ You need the cluster of chapter 01. After this chapter you can read what each po
 
 ## Why
 
-A node costs the same whether pods use it or not. So the first question about cost is not "what does a pod use?" but "what does a pod **request**?". A **request** is the CPU and memory that a pod asks the scheduler to reserve. The second question is "who owns the pod?". Kubernetes does not know teams. You must write the owner on the pod as a **label**, a key and value pair such as `team=checkout`.
+A node costs the same whether pods use it or not. So the first question about cost is "what does a pod **request**?". A **request** is the CPU and memory that a pod asks the scheduler to reserve. The second question is "who owns the pod?". Kubernetes does not know teams. You must write the owner on the pod as a **label**, a key and value pair such as `team=checkout`.
 
 ## What
 
-This chapter adds one resource: the Helm release `teams`. It runs four teams of the lab, each in its own namespace. Each team runs one pod that burns about half of the CPU it requests.
+This chapter adds one resource: the Helm release `teams`. It runs four teams of the lab, each in its own namespace. Each team runs one pod that uses about half of the CPU it requests.
 
 | Team | Namespace | CPU request | Memory request |
 | :-- | :-- | :-- | :-- |
@@ -89,7 +89,7 @@ You should see the labels `team`, `app`, `env` and `cost-center` in both outputs
 
 ## Notes
 
-- A request is a reservation, not a measure of use. The scheduler never places a pod on a node that has no room for its requests, even if the node is idle. This is why cost tools charge for the request.
+- A request is a reservation. It does not measure use. The scheduler never places a pod on a node that has no room for its requests, even if the node is idle. This is why cost tools charge for the request.
 - Chapter 04 shows the rule: cost is price times the greater of the request and the usage. These pods use about half of what they request, so the other half is waste that the team pays for.
 - Here the request equals the limit, and so the QoS class is `Guaranteed`. A pod with a lower request than its limit is `Burstable`. A pod with neither is `BestEffort`. Production often uses `Burstable` to pack more pods on a node.
 - Cost tools group by the labels on the **pod**, which is `spec.template.metadata.labels` in a Deployment. A label on the Deployment (`metadata.labels`) or on the namespace does not reach the pod. Here all three carry `team`, but only the pod label counts.

@@ -37,7 +37,7 @@ Go to the next chapter with a higher number. `terraform plan -var chapter=2` sho
 terraform apply -var chapter=2
 ```
 
-A lower number removes the later chapters. Prometheus data stays until you go down to chapter 2 or lower. The cluster is never removed by a lower number, only by `terraform destroy`.
+A lower number removes the later chapters. Prometheus data stays until you go down to chapter 2 or lower. A lower number never removes the cluster. Only `terraform destroy` removes it.
 
 ## The chapters
 
