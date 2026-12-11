@@ -1,0 +1,25 @@
+# Chapter 08 settings for the vertical-pod-autoscaler chart.
+# Only the recommender runs. The updater would evict pods and the admission
+# controller would rewrite requests. Both change the numbers of chapters 02 to 05.
+updater:
+  enabled: false
+admissionController:
+  enabled: false
+recommender:
+  # One replica needs no leader election, and a budget of 1 would block a node drain.
+  replicas: 1
+  podDisruptionBudget:
+    enabled: false
+  resources:
+    requests:
+      cpu: 25m
+      memory: 250Mi
+  extraArgs:
+    # Read the metrics API every 30 seconds, not every minute.
+    - --recommender-interval=30s
+    # Track only pods that a VPA object selects.
+    - --memory-saver=true
+crds:
+  enabled: true
+  # The CRDs leave with the release, so that chapter 7 has no VPA type.
+  keep: false
