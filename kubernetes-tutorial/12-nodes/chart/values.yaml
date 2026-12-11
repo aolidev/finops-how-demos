@@ -1,0 +1,5 @@
+# Terraform sets count from var.fake_nodes.
+count: 1
+cpu: 4
+memory: 16Gi
+pods: 110
