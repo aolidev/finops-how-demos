@@ -1,0 +1,25 @@
+# The worker has no `replicas` field: KEDA owns the count.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      # sleep ignores SIGTERM as PID 1, so a short grace period keeps the scale-down quick.
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: worker
+          image: busybox:1.37.0
+          command: ["sleep", "86400"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 8Mi
