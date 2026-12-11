@@ -17,7 +17,7 @@ Linear team `REC`, project [finops-how-demos](https://linear.app/recfo/project/f
 
 - `container-cost-allocation/`: a published lab. It is frozen. Do not change it.
 - `kubernetes-tutorial/`: the tutorial, one chapter per folder `NN-slug/` with `NN-slug.tf` beside it. File layout: plan contract C2 in `.agents/plans/m1-chapters.md`.
-- `.agents/plans/`: one plan per milestone.
+- `.agents/plans/`: one plan per milestone. `m1-chapters.md` holds C1 to C8. `m2-optimization.md` holds C9 to C13.
 - `.agents/briefs/`: one docs brief per library.
 
 ## Commands
@@ -34,10 +34,11 @@ terraform apply -auto-approve -var chapter=N            # build chapters 1 to N
 terraform destroy -auto-approve                         # remove the cluster
 ```
 
-The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chapters.md`.
+The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chapters.md`. Chapters 07 to 13 add C9 to C13 from `.agents/plans/m2-optimization.md`.
 
 ## Rules
 
+- An object that no upstream chart makes goes in a local chart `NN-slug/chart/` (C9).
 - A chapter never edits a file of an earlier chapter (C2 rule 3). Only the `helm` provider is allowed. A raw manifest goes through chart values. A new provider needs the operator (C2 rule 4).
 - A lane that runs at the same time as another sets `TF_VAR_cluster_name=finops-t<ticket number>` in its worktree and destroys its cluster when the ticket is done (C8).
 - No cloud account. Everything runs on a laptop.
@@ -48,6 +49,6 @@ The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chap
 
 1. `kube_pod_labels` comes from the `opencost` scrape job. kube-state-metrics does not export pod labels by default.
 2. `kube_pod_container_resource_requests` comes from kube-state-metrics and from OpenCost. A PromQL query must filter on `job`, or it counts the series twice.
-3. Idle cost needs about 15 minutes to settle.
+3. OpenCost shows `__idle__` about 5 minutes after the apply (REC-2048 measured about 253 USD a month). In the first minutes the API can return an empty or a negative row, so a check polls.
 4. The cluster has no metrics-server before chapter 07. `kubectl top`, HPA and VPA do not work.
 5. metrics-server on kind needs `--kubelet-insecure-tls`. VPA 1.8.x supports Kubernetes 1.36 to 1.38.
