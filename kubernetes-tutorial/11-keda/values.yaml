@@ -1,0 +1,16 @@
+# Chapter 11 settings for the keda chart.
+# The chart default is 100m for each of the three pods. 25m each keeps the node
+# inside the request budget of the tutorial.
+resources:
+  operator:
+    requests:
+      cpu: 25m
+      memory: 100Mi
+  metricServer:
+    requests:
+      cpu: 25m
+      memory: 100Mi
+  webhooks:
+    requests:
+      cpu: 25m
+      memory: 100Mi

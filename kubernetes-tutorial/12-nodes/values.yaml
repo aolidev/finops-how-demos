@@ -1,0 +1,7 @@
+# Chapter 12 settings for the kwok chart.
+# The chart says to turn hostNetwork on for a kind cluster.
+hostNetwork: true
+resources:
+  requests:
+    cpu: 50m
+    memory: 50Mi

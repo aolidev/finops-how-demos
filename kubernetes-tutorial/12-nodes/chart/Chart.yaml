@@ -1,0 +1,5 @@
+apiVersion: v2
+name: nodes-objects
+description: Fake nodes that KWOK keeps alive.
+type: application
+version: 0.1.0

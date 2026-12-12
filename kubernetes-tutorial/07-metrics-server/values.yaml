@@ -1,0 +1,9 @@
+# Chapter 07 settings for the metrics-server chart.
+# kind nodes have a kubelet certificate that the cluster CA did not sign.
+# This flag is for a test cluster only. The chart keeps its default args and appends this one.
+args:
+  - --kubelet-insecure-tls
+resources:
+  requests:
+    cpu: 50m
+    memory: 100Mi

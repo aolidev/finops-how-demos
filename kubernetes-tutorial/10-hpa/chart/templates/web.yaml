@@ -1,0 +1,68 @@
+# web burns CPU for each request: busybox httpd runs a CGI script that counts in a loop.
+# The Deployment has no `replicas` field: the HPA owns the count.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-cgi
+  namespace: {{ .Release.Namespace }}
+data:
+  burn: |
+    #!/bin/sh
+    echo "Content-Type: text/plain"
+    echo
+    i=0
+    while [ $i -lt 30000 ]; do i=$((i+1)); done
+    echo OK
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: web
+          image: busybox:1.37.0
+          # httpd serves /www/cgi-bin/burn. -f keeps it in the foreground.
+          command: ["httpd", "-f", "-p", "80", "-h", "/www"]
+          ports:
+            - containerPort: 80
+          # A TCP probe: an HTTP probe would burn CPU too.
+          readinessProbe:
+            tcpSocket:
+              port: 80
+          resources:
+            requests:
+              cpu: {{ .Values.requestCpu }}
+              memory: 8Mi
+            limits:
+              cpu: {{ .Values.limitCpu }}
+              memory: 32Mi
+          volumeMounts:
+            - name: cgi
+              mountPath: /www/cgi-bin
+      volumes:
+        - name: cgi
+          configMap:
+            name: web-cgi
+            defaultMode: 0755
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80

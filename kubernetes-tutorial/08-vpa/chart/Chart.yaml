@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vpa-objects
+description: One VerticalPodAutoscaler for the checkout Deployment, in mode Off.
+type: application
+version: 0.1.0

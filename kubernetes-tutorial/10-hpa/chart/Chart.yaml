@@ -1,0 +1,5 @@
+apiVersion: v2
+name: hpa-objects
+description: A web server that burns CPU for each request, a load that calls it, and the HPA that scales it.
+type: application
+version: 0.1.0

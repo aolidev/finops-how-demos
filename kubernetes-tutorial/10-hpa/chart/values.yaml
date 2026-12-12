@@ -1,0 +1,9 @@
+# The numbers that the README talks about.
+# Utilization is usage divided by the request. 50% of 50m is 25m for each pod.
+requestCpu: 50m
+limitCpu: 100m
+targetUtilization: 50
+minReplicas: 1
+maxReplicas: 4
+# Seconds that the HPA waits before it removes replicas (the default is 300).
+scaleDownWindow: 60

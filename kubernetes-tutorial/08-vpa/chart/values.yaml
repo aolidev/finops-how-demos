@@ -1,0 +1,2 @@
+# The Deployment that the recommender watches. Its namespace is the release namespace.
+target: checkout
