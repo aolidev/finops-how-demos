@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: platform
+  labels:
+    app: reports
+    team: platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reports
+  template:
+    metadata:
+      labels:
+        app: reports
+        team: platform
+    spec:
+      containers:
+        - name: reports
+          image: busybox:1.37.0
+          command: ["sleep", "infinity"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi

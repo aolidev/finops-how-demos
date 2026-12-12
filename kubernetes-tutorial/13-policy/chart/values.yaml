@@ -1,0 +1,12 @@
+# The numbers that the README talks about.
+# Audit lets a pod in and writes a report. Deny refuses the pod.
+action: Audit
+# Empty: orphan has no team label and no request. One of the four teams: it has both.
+orphanTeam: ""
+# The policies match Pods in these namespaces only (C16). The services of chapters 01 to 12 have no team label.
+namespaces:
+  - checkout
+  - search
+  - data
+  - platform
+  - policy-demo

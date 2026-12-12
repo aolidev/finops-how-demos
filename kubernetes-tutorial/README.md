@@ -1,6 +1,6 @@
 # Kubernetes FinOps tutorial
 
-You build a Kubernetes cluster on your laptop, one service per chapter. The first part (chapters 01 to 06) shows what each team costs and alerts you when capacity sits idle. The second part (chapters 07 to 12) shows how to right-size and scale. You read real usage and get a recommendation for each request. Then you scale pods up and down, and add or remove a node. The tutorial needs no cloud account and costs nothing.
+You build a Kubernetes cluster on your laptop, one service per chapter. The first part (chapters 01 to 06) shows what each team costs and alerts you when capacity sits idle. The second part (chapters 07 to 12) shows how to right-size and scale. You read real usage and get a recommendation for each request. Then you scale pods up and down, and add or remove a node. The third part (chapters 13 to 16) keeps the cost low with a policy, a quota, a budget and git. The tutorial needs no cloud account and costs nothing.
 
 ## Prerequisites
 
@@ -37,6 +37,8 @@ Go to the next chapter with a higher number. `terraform plan -var chapter=2` sho
 terraform apply -var chapter=2
 ```
 
+A variable that you leave out of an apply goes back to its default. `export TF_VAR_<name>=<value>` keeps it for every apply in that shell.
+
 A lower number removes the later chapters. Prometheus data stays until you go down to chapter 2 or lower. A lower number never removes the cluster. Only `terraform destroy` removes it.
 
 ## The chapters
@@ -55,6 +57,10 @@ A lower number removes the later chapters. Prometheus data stays until you go do
 | 10 | [hpa](10-hpa/README.md) | HPA adds replicas when usage is above a share of the request. |
 | 11 | [keda](11-keda/README.md) | KEDA scales on a number from outside the pod, and down to zero. Zero replicas cost zero. |
 | 12 | [nodes](12-nodes/README.md) | A node is the unit that you pay for. Add one and the idle cost goes up. Remove it and the cost goes down. |
+| 13 | [policy](13-policy/README.md) | A policy refuses a pod that has no owner and no request, so no cost goes unallocated. |
+| 14 | [quotas](14-quotas/README.md) | A quota caps what a team can request, so the cost of a team has a ceiling. |
+| 15 | [budgets](15-budgets/README.md) | A budget is a number per team. An alert fires when the cost is above it. |
+| 16 | [gitops](16-gitops/README.md) | Git holds the request of a workload. Argo CD puts the cluster back to what git says. |
 
 Do the chapters in order. Each one needs the services of the chapters before it.
 

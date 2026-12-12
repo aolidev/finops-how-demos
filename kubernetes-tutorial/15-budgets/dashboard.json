@@ -1,0 +1,165 @@
+{
+  "uid": "finops-budgets",
+  "title": "FinOps budgets",
+  "tags": [
+    "finops"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "refresh": "1m",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Cost as a share of budget per team",
+      "description": "The monthly cost of the team (run rate) divided by its budget. Red above 100%. The alert TeamOverBudget fires on the same comparison.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "min": 0,
+          "max": 1.5,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "legendFormat": "{{label_team}}",
+          "expr": "finops:team_cost_usd_month / on (label_team) finops:team_budget_usd_month"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Cost, budget and quota ceiling per team (USD a month)",
+      "description": "Cost is the run rate. Budget is the number the team agreed to. Ceiling is the CPU of the quota of chapter 14 times 100 USD: the most the team can cost for CPU.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "label_team",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true
+            },
+            "renameByName": {
+              "label_team": "Team",
+              "Value #A": "Cost",
+              "Value #B": "Budget",
+              "Value #C": "Ceiling"
+            },
+            "indexByName": {
+              "label_team": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "finops:team_cost_usd_month"
+        },
+        {
+          "refId": "B",
+          "instant": true,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "finops:team_budget_usd_month"
+        },
+        {
+          "refId": "C",
+          "instant": true,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (label_team) (label_replace(kube_resourcequota{type=\"hard\",resource=\"requests.cpu\",job=\"kubernetes-service-endpoints\"}, \"label_team\", \"$1\", \"namespace\", \"(.*)\")) * 100"
+        }
+      ]
+    }
+  ]
+}

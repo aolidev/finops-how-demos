@@ -1,0 +1,38 @@
+# Chapter 16 settings for the argo-cd chart.
+# The chart has no request by default. 25m for each of the four pods that stay keeps the
+# node inside the request budget of the tutorial (C16).
+dex:
+  enabled: false
+notifications:
+  enabled: false
+# The chart has no switch for the ApplicationSet controller. Zero replicas runs no pod.
+applicationSet:
+  replicas: 0
+controller:
+  resources:
+    requests:
+      cpu: 25m
+repoServer:
+  resources:
+    requests:
+      cpu: 25m
+server:
+  resources:
+    requests:
+      cpu: 25m
+redis:
+  resources:
+    requests:
+      cpu: 25m
+configs:
+  params:
+    # Plain HTTP inside the cluster. The check reads the page through the API server proxy.
+    server.insecure: true
+  cm:
+    # Anyone who reaches the page can read. Nobody can change anything, so no password is needed.
+    users.anonymous.enabled: "true"
+  rbac:
+    policy.default: role:readonly
+crds:
+  # Remove the Argo CD CRDs with the release, so a step down leaves nothing behind.
+  keep: false

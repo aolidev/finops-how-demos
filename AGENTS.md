@@ -17,7 +17,7 @@ Linear team `REC`, project [finops-how-demos](https://linear.app/recfo/project/f
 
 - `container-cost-allocation/`: a published lab. It is frozen. Do not change it.
 - `kubernetes-tutorial/`: the tutorial, one chapter per folder `NN-slug/` with `NN-slug.tf` beside it. File layout: plan contract C2 in `.agents/plans/m1-chapters.md`.
-- `.agents/plans/`: one plan per milestone. `m1-chapters.md` holds C1 to C8. `m2-optimization.md` holds C9 to C13.
+- `.agents/plans/`: one plan per milestone. `m1-chapters.md` holds C1 to C8. `m2-optimization.md` holds C9 to C13. `m3-governance.md` holds C14 to C18.
 - `.agents/briefs/`: one docs brief per library.
 
 ## Commands
@@ -34,13 +34,14 @@ terraform apply -auto-approve -var chapter=N            # build chapters 1 to N
 terraform destroy -auto-approve                         # remove the cluster
 ```
 
-The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chapters.md`. Chapters 07 to 13 add C9 to C13 from `.agents/plans/m2-optimization.md`.
+The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chapters.md`. Chapters 07 to 12 add C9 to C13 from `.agents/plans/m2-optimization.md`. Chapters 13 to 16 add C14 to C18 from `.agents/plans/m3-governance.md`.
 
 ## Rules
 
 - An object that no upstream chart makes goes in a local chart `NN-slug/chart/` (C9).
 - A chapter never edits a file of an earlier chapter (C2 rule 3). Only the `helm` provider is allowed. A raw manifest goes through chart values. A new provider needs the operator (C2 rule 4).
-- A lane that runs at the same time as another sets `TF_VAR_cluster_name=finops-t<ticket number>` in its worktree and destroys its cluster when the ticket is done (C8).
+- At most one lane has a cluster at a time. That lane sets `TF_VAR_cluster_name=finops-t<ticket number>` in its worktree and destroys its cluster when the ticket is done (C8).
+- A chapter after 06 puts its recording rules in `serverFiles."recording_rules.yml"`, because Helm replaces lists (C15).
 - No cloud account. Everything runs on a laptop.
 - Pin every chart version.
 - Never commit Terraform state or a kubeconfig.

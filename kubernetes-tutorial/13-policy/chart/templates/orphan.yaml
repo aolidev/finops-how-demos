@@ -1,0 +1,33 @@
+# orphan: a workload that nobody owns. It is busy for 1 second in 40, so OpenCost has usage to price.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orphan
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orphan
+  template:
+    metadata:
+      labels:
+        app: orphan
+        {{- if .Values.orphanTeam }}
+        team: {{ .Values.orphanTeam | quote }}
+        {{- end }}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: orphan
+          image: busybox:1.37.0
+          command:
+            - sh
+            - -c
+            - while true; do end=$(( $(date +%s) + 1 )); while [ $(date +%s) -lt $end ]; do :; done; sleep 39; done
+          {{- if .Values.orphanTeam }}
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+          {{- end }}

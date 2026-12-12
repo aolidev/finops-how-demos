@@ -1,0 +1,37 @@
+# Chapter 15 puts the budget of each team into Prometheus, and one alert on it.
+# The rules go in recording_rules.yml. Helm replaces a list, and chapter 06 owns the list in
+# alerting_rules.yml: a groups key there would delete the rule IdleCpuShareHigh.
+# One Prometheus rule file can hold recording rules and alert rules.
+# The budget numbers (USD a month) are here and nowhere else.
+serverFiles:
+  recording_rules.yml:
+    groups:
+      - name: budgets
+        rules:
+          # The expression of the panel "Monthly cost per team" of chapter 05: the run rate, cost per hour times 730.
+          - record: finops:team_cost_usd_month
+            expr: |
+              sum by (label_team) ((container_cpu_allocation{job="opencost"} * on (node) group_left () node_cpu_hourly_cost{job="opencost"} + container_memory_allocation_bytes{job="opencost"} / 1073741824 * on (node) group_left () node_ram_hourly_cost{job="opencost"}) * on (namespace, pod) group_left (label_team) kube_pod_labels{job="opencost", label_team!=""}) * 730
+          - record: finops:team_budget_usd_month
+            expr: vector(150)
+            labels:
+              label_team: checkout
+          - record: finops:team_budget_usd_month
+            expr: vector(160)
+            labels:
+              label_team: search
+          - record: finops:team_budget_usd_month
+            expr: vector(120)
+            labels:
+              label_team: data
+          - record: finops:team_budget_usd_month
+            expr: vector(80)
+            labels:
+              label_team: platform
+          - alert: TeamOverBudget
+            expr: finops:team_cost_usd_month > on (label_team) finops:team_budget_usd_month
+            for: 1m
+            labels:
+              severity: cost
+            annotations:
+              summary: "Team {{ $labels.label_team }} costs {{ $value | humanize }} USD a month, over its budget"

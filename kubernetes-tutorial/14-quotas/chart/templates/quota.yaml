@@ -1,0 +1,12 @@
+{{- range .Values.teams }}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-quota
+  namespace: {{ .namespace }}
+spec:
+  hard:
+    requests.cpu: {{ .cpu | quote }}
+    requests.memory: {{ .memory | quote }}
+{{- end }}
