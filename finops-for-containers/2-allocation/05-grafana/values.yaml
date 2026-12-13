@@ -1,0 +1,38 @@
+# Chapter 05 settings for the grafana chart.
+# The dashboard itself is added by 05-grafana.tf from 2-allocation/05-grafana/dashboard.json.
+# No admin login is set here: the chart makes a random one and keeps it in the Secret `grafana`.
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+
+grafana.ini:
+  auth.anonymous:
+    enabled: true
+    org_role: Viewer
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: prometheus
+        url: http://prometheus-server.prometheus-system.svc:80
+        access: proxy
+        isDefault: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: default
+        orgId: 1
+        folder: ""
+        type: file
+        disableDeletion: true
+        options:
+          path: /var/lib/grafana/dashboards/default

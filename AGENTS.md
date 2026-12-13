@@ -15,22 +15,21 @@ Linear team `REC`, project [finops-how-demos](https://linear.app/recfo/project/f
 
 ## Paths
 
-- `container-cost-allocation/`: a published lab. It is frozen. Do not change it.
-- `kubernetes-tutorial/`: the tutorial, one chapter per folder `NN-slug/` with `NN-slug.tf` beside it. File layout: plan contract C2 in `.agents/plans/m1-chapters.md`.
-- `.agents/plans/`: one plan per milestone. `m1-chapters.md` holds C1 to C8. `m2-optimization.md` holds C9 to C13. `m3-governance.md` holds C14 to C18.
+- `finops-for-containers/`: one Terraform root with the 16 chapters. Each `NN-slug.tf` is in this folder, because Terraform reads only one folder. Each chapter folder `NN-slug/` is in its section: `1-kubernetes/` (01 to 03), `2-allocation/` (04 to 06), `3-optimization/` (07 to 16). Chapter file layout: plan contract C2 in `.agents/plans/m1-chapters.md`.
+- `finops-for-containers/2-allocation/lab/`: the lab of the published guide, with its own Terraform root. Chapter 02 uses its chart `charts/teams`, and chapter 04 uses its `scripts/costs.sh`.
+- `.agents/plans/`: one plan per milestone. `m1-chapters.md` holds C1 to C8. `m2-optimization.md` holds C9 to C13. `m3-governance.md` holds C14 to C18. The plans are a record from before REC-2067: they name the old folders `kubernetes-tutorial/` and `container-cost-allocation/`.
 - `.agents/briefs/`: one docs brief per library.
 
 ## Commands
 
-Run from `kubernetes-tutorial/`. `NN-slug` is the chapter folder.
+Run from `finops-for-containers/`. `<section>/NN-slug` is the chapter folder.
 
 ```bash
 terraform fmt -check -recursive
 terraform validate
-shellcheck NN-slug/check.sh
-git diff --stat main -- ../container-cost-allocation/   # prints nothing
+shellcheck */*/check.sh 2-allocation/lab/scripts/costs.sh
 terraform apply -auto-approve -var chapter=N            # build chapters 1 to N
-./NN-slug/check.sh                                      # exit 0 when the chapter works
+./<section>/NN-slug/check.sh                            # exit 0 when the chapter works
 terraform destroy -auto-approve                         # remove the cluster
 ```
 
@@ -38,7 +37,7 @@ The full check list of a chapter ticket is contract C7 in `.agents/plans/m1-chap
 
 ## Rules
 
-- An object that no upstream chart makes goes in a local chart `NN-slug/chart/` (C9).
+- An object that no upstream chart makes goes in a local chart `<section>/NN-slug/chart/` (C9).
 - A chapter never edits a file of an earlier chapter (C2 rule 3). Only the `helm` provider is allowed. A raw manifest goes through chart values. A new provider needs the operator (C2 rule 4).
 - At most one lane has a cluster at a time. That lane sets `TF_VAR_cluster_name=finops-t<ticket number>` in its worktree and destroys its cluster when the ticket is done (C8).
 - A chapter after 06 puts its recording rules in `serverFiles."recording_rules.yml"`, because Helm replaces lists (C15).
