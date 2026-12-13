@@ -38,7 +38,7 @@ The price is 0.136986 USD for each vCPU-hour. That is 100 USD for each vCPU for 
 
    You should see `Plan: 1 to add, 1 to change, 0 to destroy`. Read the plan before you confirm. The change is the `prometheus` release: Terraform edits it in place, and the edit is the new scrape job. Chapter 03 did not change.
 
-2. Run the check. It waits up to 5 minutes for the first cost data.
+2. Run the check. It waits up to 10 minutes for the first cost data. On a new cluster it took 3 to 7 minutes.
 
    ```bash
    ./2-allocation/04-opencost/check.sh
